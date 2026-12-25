@@ -1,0 +1,8 @@
+native/AstroSlotExt/build/
+staging/UE4SS/AstroCore/dlls/main.lib
+staging/UE4SS/AstroCore/dlls/main.exp
+release/
+*.obj
+*.pdb
+*.tmp
+*.bak
