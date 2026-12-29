@@ -59,7 +59,8 @@ public static class SettingsMenu
         if (all.Length == 0) throw new ModException("There are no settings.");
         if (all.GroupBy(x => x.Key).FirstOrDefault(g => g.Count() > 1) is { } twice) throw new ModException($"There are two settings '{twice.Key}'.");
         if (mod.Name.Contains('|')) throw new ModException("The name of a mod with settings must not have a | in it.");
-        Store store = mod.Store("MenuSettings", all.Select(x => (x.Key, T.Int)).ToArray());
+        // A saved file only has the short name of its class, so this name must not be the same in two mods: the game would load the wrong one
+        Store store = mod.Store(mod.Id + "MenuSettings", all.Select(x => (x.Key, T.Int)).ToArray());
         ModAsset window = mod.Add("MenuWindow", "UserWidget", [], 0);
         window.WriteKeys((s, key) =>
         {

@@ -204,7 +204,7 @@ Fails("file outside of the mod", "outside", () => { var m = new Mod("Out", "Out"
     w.Press("Backslash"); Is("menu opens, with mouse and keyboard", (w.Open, w.Focus, w.Player.Fields["bShowMouseCursor"], w.Opened), (true, true, true, 1));
     Is("all mods are in it", string.Join(", ", w.Seen), "[First mod], How fast, Sounds, [Second mod], Which way, How slow");
     Is("values", string.Join(", ", w.Rows.Select(r => w.Shows(r.Label))), "12 m/s, On, Middle, -1");
-    w.Hit("How fast >"); Is("more", (w.Shows("How fast"), Read("Speed")), ("18 m/s", 18)); Is("saved", string.Join(",", w.Saves), "First_MenuSettings");
+    w.Hit("How fast >"); Is("more", (w.Shows("How fast"), Read("Speed")), ("18 m/s", 18)); Is("saved", string.Join(",", w.Saves), "First_FirstMenuSettings");
     for (int i = 0; i < 5; i++) w.Hit("How fast >"); Is("not above the highest", (w.Shows("How fast"), Read("Speed")), ("30 m/s", 30));
     for (int i = 0; i < 9; i++) w.Hit("How fast <"); Is("not below the lowest", (w.Shows("How fast"), Read("Speed")), ("6 m/s", 6));
     w.Hit("Sounds >"); Is("switch", (w.Shows("Sounds"), Read("Loud")), ("Off", false)); w.Hit("Sounds <"); Is("and back", (w.Shows("Sounds"), Read("Loud")), ("On", true)); w.Hit("Sounds <");
@@ -222,7 +222,7 @@ Fails("file outside of the mod", "outside", () => { var m = new Mod("Out", "Out"
     var n = new MenuWorld(); foreach (var f in w.Files) n.Files[f.Key] = f.Value; var two2 = n.Add(AssetOf(b, "SecondMenu")); var one2 = n.Add(AssetOf(a, "FirstMenu")); n.Step();
     Is("values are kept", (one2.Self.Fields["NowSpeed"], one2.Self.Fields["NowLoud"], two2.Self.Fields["NowWay"], two2.Self.Fields["NowSpeed"]), (18, 1, 0, -3)); Is("now the other one is host", (one2.Self.Fields["MenuHost"], two2.Self.Fields["MenuHost"]), (false, true));
     n.Press("Backslash"); n.Hit("How fast >"); Is("and works for both", (n.Opened, one2.Self.Fields["NowSpeed"]), (1, 24));
-    ((SimObject)n.Files["First_MenuSettings"]).Fields["Speed"] = 1000999; var c2 = new MenuWorld(); c2.Files["First_MenuSettings"] = n.Files["First_MenuSettings"]; var one3 = c2.Add(AssetOf(a, "FirstMenu")); c2.Step(); Is("a value out of range", one3.Self.Fields["NowSpeed"], 30);
+    ((SimObject)n.Files["First_FirstMenuSettings"]).Fields["Speed"] = 1000999; var c2 = new MenuWorld(); c2.Files["First_FirstMenuSettings"] = n.Files["First_FirstMenuSettings"]; var one3 = c2.Add(AssetOf(a, "FirstMenu")); c2.Step(); Is("a value out of range", one3.Self.Fields["NowSpeed"], 30);
     var other = new MenuWorld { Me = false }; other.Add(AssetOf(a, "FirstMenu")); other.Press("Backslash"); Is("not for other players", (other.Open, other.Tags.Count), (false, 1));
     one2.Run("ReceiveTick", 0.02f); int before = one2.Steps; one2.Run("ReceiveTick", 0.02f); int guest = one2.Steps - before; Console.WriteLine($"settings menu: {guest} steps per frame while nothing happens"); Is("cheap", guest < 40, true);
     Fails("two settings with one name", "two settings", () => new Mod("X", "X", "1.0.0", "T").Settings(Setting.Switch("A", "a", true), Setting.Switch("A", "b", true)));

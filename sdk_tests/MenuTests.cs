@@ -12,7 +12,7 @@ public sealed class MenuWorld
     public readonly List<(string Label, SimObject Less, SimObject More, SimObject Shows)> Rows = new();
     public readonly List<string> Seen = new();
     public List<object?> Tags => (List<object?>)Player.Fields["Tags"]!;
-    readonly Dictionary<Simulator, SimObject> windows = new();
+    readonly Dictionary<Simulator, SimObject> windows = new(); readonly HashSet<string> names = new();
 
     public MenuWorld() { Player.Fields["Tags"] = new List<object?> { "SomethingElse" }; Player.Fields["bShowMouseCursor"] = false; }
 
@@ -23,13 +23,15 @@ public sealed class MenuWorld
     public Simulator Add(string file)
     {
         var sim = new Simulator(file); Sims.Add(sim);
+        // As in the game: a saved file only has the short name of its class. If several mods have one with that name, the game takes the first.
+        string mine = Path.GetFileNameWithoutExtension(Directory.GetFiles(Path.GetDirectoryName(file)!, "*MenuSettings.uasset").Single()); bool first = names.Add(mine);
         SimObject window = new("UserWidget"); window.Fields["WidgetTree"] = Part("WidgetTree"); window.Fields["PressedClose"] = false; windows[sim] = window;
         sim.On("ActorComponent.GetOwner", _ => Player); sim.On("Controller.IsLocalPlayerController", _ => Me);
         sim.On("PlayerController.WasInputKeyJustPressed", c => Name(c.Args[0]) == Key && !Focus); sim.On("PlayerController.IsInputKeyDown", c => Name(c.Args[0]) == Held);
         sim.On("KismetStringLibrary.ParseIntoArray", c => ((string)c.Args[0]!).Split((string)c.Args[1]!).Cast<object?>().ToList());
         sim.On("KismetMathLibrary.Clamp", c => Math.Clamp((int)c.Args[0]!, (int)c.Args[1]!, (int)c.Args[2]!)); sim.On("KismetMathLibrary.Percent_IntInt", c => (int)c.Args[0]! % (int)c.Args[1]!);
         sim.On("KismetStringLibrary.Conv_StringToName", c => c.Args[0]); sim.On("KismetStringLibrary.Conv_NameToString", c => c.Args[0]);
-        sim.On("GameplayStatics.DoesSaveGameExist", c => Files.ContainsKey((string)c.Args[0]!)); sim.On("GameplayStatics.LoadGameFromSlot", c => Files[(string)c.Args[0]!]);
+        sim.On("GameplayStatics.DoesSaveGameExist", c => Files.ContainsKey((string)c.Args[0]!)); sim.On("GameplayStatics.LoadGameFromSlot", c => first ? Files[(string)c.Args[0]!] : null);
         sim.On("GameplayStatics.CreateSaveGameObject", c => new SimObject(((SimObject)c.Args[0]!).Name.Replace("_C", ""), ((SimObject)c.Args[0]!).Name) { Fields = { ["Speed"] = 0, ["Loud"] = 0, ["Way"] = 0, ["Other"] = 0 } });
         sim.On("GameplayStatics.SaveGameToSlot", c => { Files[(string)c.Args[1]!] = (SimObject)c.Args[0]!; Saves.Add((string)c.Args[1]!); return (byte)0; });
         sim.On("WidgetBlueprintLibrary.Create", _ => window); sim.On("GameplayStatics.SpawnObject", c => Part(((SimObject)c.Args[0]!).Name));
