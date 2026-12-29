@@ -243,6 +243,7 @@ public sealed class Simulator
         F(A + "Array_Get", a => { int i = I(a[1]); a[2] = i >= 0 && i < L(a[0]).Count ? L(a[0])[i] : throw new ModException($"Position {i} is outside of the list."); return null; });
         F(A + "Array_Set", a => { int i = I(a[1]); if (i < 0 || i >= L(a[0]).Count) throw new ModException($"Position {i} is outside of the list."); L(a[0])[i] = Copy(a[2]); return null; });
         F(A + "Array_Add", a => { L(a[0]).Add(Copy(a[1])); return L(a[0]).Count - 1; }); F(A + "Array_Contains", a => L(a[0]).Any(x => Same(x, a[1])));
+        F(A + "Array_Identical", a => L(a[0]).Count == L(a[1]).Count && L(a[0]).Zip(L(a[1])).All(p => Same(p.First, p.Second))); F(A + "Array_Append", a => { L(a[0]).AddRange(L(a[1]).ToList()); return null; });
         F(A + "Array_RemoveItem", a => L(a[0]).RemoveAll(x => Same(x, a[1])) > 0); F(A + "Array_Remove", a => { if (I(a[1]) < L(a[0]).Count) L(a[0]).RemoveAt(I(a[1])); return null; });
     }
 }

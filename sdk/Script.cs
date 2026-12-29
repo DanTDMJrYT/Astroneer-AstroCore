@@ -323,6 +323,10 @@ public sealed partial class Script
     public V Contains(V list, V value) => ArrayResult(T.Bool, "Array_Contains", list.Expression!, Element(list, value));
     public V Remove(V list, V value) => ArrayResult(T.Bool, "Array_RemoveItem", list.Expression!, Element(list, value));
     public void RemoveAt(V list, V index) => code.Add(ArrayCall("Array_Remove", null, list.Expression!, Convert(index, T.Int, "the position")));
+    /// <summary>True if both lists have the same things in the same order. One single step, also for thousands of things.</summary>
+    public V SameList(V a, V b) { _ = a.Type.Element; _ = b.Type.Element; return ArrayResult(T.Bool, "Array_Identical", a.Expression!, b.Expression!); }
+    /// <summary>Puts everything from another list at the end of this one. One single step.</summary>
+    public void Append(V list, V more) { _ = list.Type.Element; _ = more.Type.Element; code.Add(ArrayCall("Array_Append", null, list.Expression!, more.Expression!)); }
     public void Clear(V list) { _ = list.Type.Element; code.Add(ArrayCall("Array_Clear", null, list.Expression!)); }
 
     // ---- Flow ----
