@@ -1,14 +1,27 @@
-# AstroSlotExt v2.0.0 — Standalone Win64 C++ UE4SS Script Extender for Astroneer
+# AstroSlotExt v3.2.0 — Standalone Win64 C++ UE4SS Script Extender for Astroneer
 
 **Lightweight, open-source native Win64 C++ Script Extender DLL for Astroneer (UE 4.27.2 / UE4SS).**
 
-Automatically injects **35 native `AstroSlotExt_*` functions** into **every** UE4SS Lua mod at startup — zero `mods.txt` edits, zero external runtime dependencies beyond standard Windows CRT + UE4SS.
+Automatically injects **62 native `AstroSlotExt_*` functions** into **every** UE4SS Lua mod at startup — zero `mods.txt` edits, zero external runtime dependencies beyond standard Windows CRT + UE4SS.
 
-> **Note:** If you already installed the full **`AstroCore v1.1.0+`** bundle, `AstroSlotExt v2.0.0` is already included inside it. Download this standalone package if you only need the native C++ Script Extender (or are distributing it as a separate Nexus requirement).
+> **Note:** If you already installed the full **`AstroCore v2.0.0+`** bundle, `AstroSlotExt v3.2.0` is already included inside it. Download this standalone package if you only need the native C++ Script Extender (or are distributing it as a separate Nexus requirement).
 
 ---
 
-## Features (35 Native C++ Bindings)
+## Features (62 Native C++ Bindings)
+
+- **Masked AOB Signature Scanner & Module Introspection (New in v3.0.0):**
+  - `AstroSlotExt_aob_scan`, `aob_scan_all`, `get_module_info`, `read_bytes`
+- **Win32 Filesystem, Microsecond Clock & Spatial Vector Math (New in v3.0.0):**
+  - `AstroSlotExt_list_dir`, `append_file`, `delete_file`, `now_us`, `dist3d`, `vec_normalize`, `angle_between`
+
+- **Direct Shipping-Safe `IConsoleManager` CVar Bridge (New in v2.1.0):**
+  - `AstroSlotExt_cvar_available`, `cvar_exists`, `cvar_get_int`, `cvar_get_float`, `cvar_set`
+  - Reads & writes any UE 4.27 / Astroneer CVar directly in memory, bypassing Shipping `ExecuteConsoleCommand` & `ECVF_Cheat` limits with live readback.
+- **Win32 Save-Load Accelerator Primitives (New in v2.1.0):**
+  - `AstroSlotExt_set_load_boost`, `prewarm_saves`, `prewarm_status`, `get_save_dir`, `get_config_dir`, `get_cpu_count`, `get_memory_mb`, `scan_saves`, `patch_ini_block`
+- **Native Printer Blueprint Row Rebuilder & Slot Tier Mutator (New in v2.1.0):**
+  - `AstroSlotExt_rebuild_printer_rows` (invokes `UPrinterComponent::BuildBlueprintRows()` at `vtable+0x518` under SEH), `AstroSlotExt_set_slot_tier_range`
 
 - **Unlimited-Length Native Persistent Store (`AstroSlotExt_store_*`):**
   - `AstroSlotExt_store_begin`, `store_append`, `store_commit`, `store_load`, `store_line_count`, `store_get_line`, `store_clear`, `store_delete`
@@ -24,10 +37,16 @@ Automatically injects **35 native `AstroSlotExt_*` functions** into **every** UE
 
 ---
 
-## Installation (1 Step)
+## Installation
+
+### Option A: Mod loader (easiest)
+
+Add **`000-AstroSlotExt-3.2.0_P.pak`** to **AstroModLoader Classic** and enable it. If you already use the AstroCore `.pak`, you don't need this one. The Rust `astro_modloader` does not unpack UE4SS mods, so use Option B there.
+
+### Option B: Manual
 
 1. Make sure **UE4SS** (`v3.x` / `v4.x` Experimental) is installed in `<ASTRONEER>/Astro/Binaries/Win64/ue4ss/`.
-2. Extract **`AstroSlotExt-v2.0.0.zip`** directly into:
+2. Extract **`AstroSlotExt-v3.2.0.zip`** directly into:
    - **Windows:** `<SteamLibrary>\steamapps\common\ASTRONEER\Astro\Binaries\Win64\ue4ss\Mods\`
    - **Linux / Steam Deck (Proton):** `~/.steam/debian-installation/steamapps/common/ASTRONEER/Astro/Binaries/Win64/ue4ss/Mods/`
 
@@ -56,7 +75,7 @@ if type(AstroSlotExt_version) == "function" then
 end
 ```
 
-See **`API.md`** for all 35 function signatures.
+See **`API.md`** for all 62 function signatures.
 
 ## License
 MIT License — free to use or depend on in any Astroneer mod.

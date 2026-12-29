@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "name": "AstroSlotExt",
+  "mod_id": "AstroSlotExt",
+  "author": "slimeking29",
+  "description": "Native Win64 script extender for UE4SS Lua mods. Already included in AstroCore, so you only need one of them. Needs UE4SS.",
+  "version": "@VERSION@",
+  "game_build": "1.45.1.0",
+  "sync": "client",
+  "enable_ue4ss": true
+}

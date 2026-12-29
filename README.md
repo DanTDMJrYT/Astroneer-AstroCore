@@ -1,95 +1,76 @@
-# AstroCore v1.1.0 + AstroSlotExt v2.0.0
+# AstroCore 3
 
-**Open-source native Win64 C++ Script Extender + shared Lua modding library for Astroneer (UE 4.27.2 / UE4SS).**
+Write Astroneer mods in C# and get a single `.pak`. **No UE4SS, no Lua, no DLL.**
 
-Built from the engine research behind **BackpackProgression**, this package gives Astroneer modders a true script extender and high-level modding foundation:
+AstroCore turns your C# into real Blueprint code and puts it into your `.pak`. Your players install that one file with a mod
+loader. They do not need AstroCore.
 
-- **`AstroSlotExt v2.0.0`** (`Mods/AstroCore/dlls/main.dll`) — Standalone Win64 C++ UE4SS Script Extender DLL that automatically binds **35 `AstroSlotExt_*` native functions** into **every** UE4SS Lua mod:
-  - **Unlimited-Length Native Persistent Store (`AstroSlotExt_store_*`):** Streams arbitrarily large multi-megabyte trees (6+ layers deep, hundreds of nested items) in C++ heap with **IEEE CRC32 integrity verification**, **crash-safe atomic Win32 disk flushes** (`FlushFileBuffers` + `MoveFileExW`), **rolling `.bak` auto-recovery**, and `.last_deployed.bak` safety copies — eliminates Lua line/buffer limits and 0-byte save truncation forever.
-  - **Double-Precision 3D Planetary Math:** Exact UE4 left-handed Z-up `world_to_local`, `local_to_world`, `world_rot_to_rel`, and `rel_rot_to_world` accurate to `0.00000 uu` at 65,000+ uu spherical planet coordinates.
-  - **64-Bit QPC Clock & Smooth Easing Curves:** Monotonic `double`-precision millisecond clock + native `anim_pop_scale`, `ease_out_cubic`, and `ease_in_out_cubic`.
-  - **SEH-Guarded Memory & `TArray` Primitives:** Structured Exception Handling (`__try`/`__except`) returns `nil`/`false` on invalid pointers instead of crashing the game.
-- **`AstroCore v1.1.0`** (`Mods/shared/AstroCore/AstroCore.lua`) — High-level shared Lua module (`require("AstroCore")`) with graceful pure-Lua fallback:
-  - **3-Source Zero-Loss Slot Capture:** Merges direct `FSlot.SlottedItems` + `GetSlotItems`/`GetSlotPrimaryItem` + `GetAttachedActors`/`AActor.Children` + `EmplacementData.Slot` so Solar Panels, Wind Turbines, Worklights, and deeply nested modded items are never missed.
-  - **True Binary-Tree Subslot Occupancy + Save/Reload Survival:** Populates `FSlot.SlottedItems[subIdx]`, syncs `EmplacementData` + `PreviousEmplacementData` + `CurrentSlot`, verifies physical attachment (auto-retrying `weld=true` when needed), and automatically frees slots on pickup.
-  - **True 6-Layer-Deep Depth-Batched Chunked Restoration:** Animates Depth-1 top-level attachments sequentially, then spawns Depth 2–6+ layer-by-layer (`120 ms` container-init settle between layers, `12`-item frame chunks) so 500+ nested items across 6 layers restore cleanly with zero freezes, zero Lua timeouts, and zero dropped items.
-  - **Generator Activation, Seated-Player Safety Guard, Cable-Breaking Teardown, Co-Op Local Controller, HUD Toasts & `astrocore_selftest`.**
+```csharp
+using AstroCore;
 
----
+var mod = new Mod("HelloPlanet", "Hello Planet", "1.0.0", "YourName") { Sync = "client" };
 
-## Player Installation (1 Step)
+mod.Component("HelloPlanet", tick: s =>
+{
+    V player = s.Player;
+    s.If(player.IsValid & s.IsMe(player), () =>
+        s.If(s.Pressed(player, "K"), () =>
+        {
+            V character = s.Character(player);
+            s.Notify(character, (V)"You are on " + s.PlanetName(character));
+        }));
+});
 
-1. Ensure **UE4SS** (`v3.x` / `v4.x` Experimental) is installed in:
-   `<ASTRONEER>/Astro/Binaries/Win64/ue4ss/`
-2. Extract **`AstroCore-v1.1.0.zip`** directly into:
-   `<ASTRONEER>/Astro/Binaries/Win64/ue4ss/Mods/`
-
-Your `ue4ss/Mods/` folder should look like this:
-```text
-ue4ss/Mods/
-├── AstroCore/
-│   ├── dlls/main.dll
-│   ├── Scripts/main.lua
-│   └── enabled.txt
-└── shared/
-    └── AstroCore/
-        └── AstroCore.lua
+Console.WriteLine(mod.Build("release"));   // release/000-HelloPlanet-1.0.0_P.pak
 ```
 
-No `mods.txt` edits are required — `enabled.txt` activates `AstroCore` automatically.
+## For players
 
-### Verifying Installation In-Game
-Open the UE4SS console (`~` or `F10`) and run:
-```text
-astrocore_selftest
-```
-You should see a HUD toast and console output reporting **11 PASSED, 0 FAILED** (including the 6-layer CRC32 atomic disk round-trip test!).
+- A mod made with AstroCore 3 is one `.pak`. Add it to your mod loader and apply.
+- **Use a mod loader** (AstroModLoader Classic or astro_modloader). Copying the file into the game's folder by hand is not
+  enough for mods with their own code: the loader is what adds that code to the player.
+- If a mod asks for the XXL slot of AstroCore, add `000-AstroCore-3.0.0_P.pak` as well. It does not need UE4SS either.
 
----
+## For modders
 
-## Quick Start for Modders
+You need:
 
-In **any** UE4SS Lua mod (`Scripts/main.lua`):
+- [.NET 8 SDK](https://dotnet.microsoft.com/download)
+- [repak](https://github.com/trumank/repak), in your PATH or as `REPAK=/path/to/repak`
+- Astroneer. If it is not in Steam's usual place, set `GAME_PAK` to its `pakchunk0-WindowsNoEditor.pak`
 
-```lua
-local ok, AstroCore = pcall(require, "AstroCore")
-if not ok then
-    print("[MyMod] ERROR: Requires AstroCore v1.1.0+ installed in ue4ss/Mods/\n")
-    return
-end
-
--- Capture any platform, vehicle, shuttle, or silo tree up to 6 layers deep
-local nodes, actorsBottomUp = AstroCore.captureTree(targetActor, { maxDepth = 6 })
-local valid, err = AstroCore.validateTree(nodes)
-if not valid then return end
-
--- Crash-safe CRC32 atomic save (unlimited length, rolling .bak recovery)
-local okSave, crc, bytes = AstroCore.saveTreeToFile(savePath, nodes, "my_key")
-if okSave and not AstroCore.isPlayerSeatedOnTree(AstroCore.getPlayerPawn(), actorsBottomUp) then
-    AstroCore.destroyTreeCleanly(actorsBottomUp)
-end
-
--- Later, load & restore all 6 layers cleanly in front of the player
-local restoredNodes = AstroCore.loadTreeFromFile(savePath, "my_key")
-local spawn = AstroCore.getPlanetarySpawnTransform(AstroCore.getPlayerPawn(), 400, 80)
-AstroCore.restoreTree(AstroCore.getWorld(), restoredNodes, spawn.loc, spawn.rot, {
-    upVec = spawn.up,
-    onComplete = function(rootActor, count, attachedOk, totalAttach)
-        AstroCore.showToast(string.format("Restored %d/%d items!", attachedOk, totalAttach))
-    end,
-})
-```
-
-See **[API.md](API.md)** for the complete function reference, **[examples/pocket_vehicle_example.lua](examples/pocket_vehicle_example.lua)** for a working example mod, and **[PUBLISHING.md](PUBLISHING.md)** for a step-by-step release & dependency guide.
-
----
-
-## Building from Source (Linux -> Win64 Cross-Compile)
+Start with a copy of `examples/AstroCoreCheck`:
 
 ```bash
-./build.sh      # Compiles AstroSlotExt v2.0.0 main.dll, runs static audit, packages release/AstroCore-v1.1.0.zip
-./install.sh    # Installs directly into your local Steam Astroneer ue4ss/Mods/ directory
+dotnet run --project examples/AstroCoreCheck -- release
 ```
 
-## License
-MIT License — free to use or depend on in any Astroneer mod.
+- **Mistakes show up while building.** Every call is checked against the 11,506 functions of the game. A wrong name, type or
+  number of values stops the build and says what is wrong.
+- **Test without the game.** `Simulator` runs the finished code of your mod. See `sdk_tests/Tests.cs`.
+- **All functions are in [API.md](API.md).**
+
+After a game update, run `tools/ApiDump/dump_api.py` with the game open to refresh the list of functions (Linux only; the
+addresses in it have to be found again for each version of the game).
+
+## What is gone since version 2
+
+These cannot be done from a `.pak`, so they are not in version 3:
+
+| Version 2 | Instead |
+|---|---|
+| Reading and writing any file, `config.ini` | `mod.Store(...)` keeps values in a file of the game |
+| Faster save loading | nothing |
+| Own console commands | a key |
+| DLL functions: memory, signatures, hooks | the functions of the game |
+| Changing or listening to existing functions of the game | check every tick, or change the game's file in your `.pak` |
+| Sharing functions between mods | nothing yet |
+| Finished platform storage (6 levels deep) | `ItemsOn` lists the items; storing them has to be written per mod |
+
+Mods written in Lua for version 2 have to be rewritten. Version 2.2.0 is kept in `legacy_ue4ss/`.
+
+## Building AstroCore
+
+`./build.sh` runs the tests and writes everything to `release/`.
+
+License: MIT

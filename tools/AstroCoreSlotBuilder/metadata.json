@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "name": "AstroCore",
+  "mod_id": "AstroCore",
+  "author": "slimeking29",
+  "description": "The XXL slot for mods that use it. Does not need UE4SS.",
+  "version": "@VERSION@",
+  "game_build": "1.45.1.0",
+  "sync": "serverclient",
+  "enable_ue4ss": false
+}
