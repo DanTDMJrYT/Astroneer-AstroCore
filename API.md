@@ -69,6 +69,21 @@ Calls on an object that does not exist are skipped by the game and give back an 
 | `s.Reread(store)` → `.Exists`, `.Get("Field")` | Reads the file again, also when another program has written it |
 | `mod.ChatWindow("Name")`, `s.Window(file, player)` → `.Button(label, says)`, `.Open(title, hint)`, `.Line(text, colour)`, `.Working(text)`, `.Tick(said => ..., closed, "E")`, `.Close()`, `.IsOpen` | A window with text and an input line. New, not yet tested in the real game |
 
+## Settings menu
+One window for the settings of all mods, opened in the game with the `\\` key. Every mod carries its own copy, and the first one loaded shows the settings of all.
+
+```csharp
+Settings menu = mod.Settings(                                    // before the components that read them
+    Setting.Switch("Loud", "Sounds", true),
+    Setting.Number("Speed", "How fast it flies", 12, 6, 30, 3, "m/s"),
+    Setting.Choice("Way", "Which way", 0, "Left", "Right"));
+
+s.If(s.IsOn(menu, s.Player, "Loud"), () => ...);                 // a switch
+V speed = s.Setting(menu, s.Player, "Speed");                    // a whole number, for a choice its position from 0 on
+```
+
+Values are saved for the player, not for one world. Give a setting a new key if its meaning changes. If you write the metadata of your mod yourself, add the part `<ModId>Menu`.
+
 ## Simulator
 
 ```csharp

@@ -68,7 +68,8 @@ public static class SettingsMenu
             s.If(mine, () => s.State("PressedClose", T.Bool).Set(true));
             return mine;
         });
-        ModAsset part = mod.Component("MenuPart", s =>
+        // The mod loader puts the parts of all mods on the same player, so every mod needs a name of its own here
+        ModAsset part = mod.Component(mod.Id + "Menu", s =>
         {
             V player = s.Player;
             s.If(player.IsValid & s.IsMe(player), () => Tick(s, player, mod, store, window, all));
