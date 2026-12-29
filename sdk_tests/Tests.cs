@@ -156,6 +156,7 @@ Fails("file outside of the mod", "outside", () => { var m = new Mod("Out", "Out"
     var m = new Mod("R", "R", "1.0.0", "Me"); m.AddRecipe(Printer.Large, "/Game/A"); m.AddRecipe(Printer.Large, "/Game/A"); m.AddRecipe(Printer.Backpack, "/Game/B");
     var o = JsonDocument.Parse(m.Metadata()).RootElement.GetProperty("integrator").GetProperty("item_list_entries");
     Is("recipe", o.GetProperty("/Game/Components_Large/Printer_Breadboards_T3").GetProperty("PrinterComponent.Blueprints").GetArrayLength(), 1);
+    Is("recipe for the backpack", o.GetProperty("/Game/Items/BackpackRail").GetProperty("PrinterComponent.Blueprints")[0].GetString(), "/Game/B");
 }
 
 // ---- Every helper ----

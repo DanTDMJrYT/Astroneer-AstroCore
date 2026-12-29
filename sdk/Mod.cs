@@ -134,7 +134,7 @@ public sealed class Mod
         Printer.Small => "/Game/Components_Small/Printer_Breadboards_T1",
         Printer.Medium => "/Game/Components_Medium/Printer_Breadboards_T2",
         _ => "/Game/Components_Large/Printer_Breadboards_T3",
-    }, printer == Printer.Backpack ? "Printer.Blueprints" : "PrinterComponent.Blueprints", item);
+    }, "PrinterComponent.Blueprints", item);
 
     /// <summary>Adds an entry to a list inside one of the game's files. The mod loader merges it with other mods.</summary>
     public void AddToList(string asset, string list, string entry)
