@@ -39,17 +39,14 @@ public static class ChatWindowExtension
 /// It opens in the middle of the screen. The player types a line and presses Enter. The X button closes the window, and so does Escape.
 /// While it is open the keys of the game do nothing.
 /// </summary>
-public sealed class ChatWindow
+public sealed class ChatWindow : WindowParts
 {
-    const string Font = "/Game/UI/fonts/NDAstroneer-Regular_Font";
     const int MostLines = 80;
-    readonly Script s; readonly ChatWindowFile file; readonly V player; readonly string id;
-    int number;
+    readonly ChatWindowFile file; readonly V player;
 
-    internal ChatWindow(Script s, ChatWindowFile file, V player) { this.s = s; this.file = file; this.player = player; id = file.Asset.Name; }
+    internal ChatWindow(Script s, ChatWindowFile file, V player) : base(s, file.Asset.Name) { this.file = file; this.player = player; }
 
-    V Object(string name, string cls) => s.State(id + name, T.Object(cls));
-    V Window => Object("Window", "UserWidget");
+    private protected override V Window => Object("Window", "UserWidget");
     V Lines => Object("Lines", "ScrollBox");
     V Input => Object("Input", "MultiLineEditableTextBox");
     V Cross => Object("Cross", "Button");
@@ -60,40 +57,8 @@ public sealed class ChatWindow
     V Pressed(string key) => s.BlueprintField(Window, file.Asset.Path, "Pressed" + key, T.Bool);
     void Release(string key) => s.SetBlueprintField(Window, file.Asset.Path, "Pressed" + key, T.Bool, false);
     V Lost => s.State(id + "Lost", T.Float);
-    V Fresh(string cls) => s.Var($"{id}_{++number}", T.Struct(cls));
 
     public V IsOpen => s.State(id + "Open", T.Bool);
-
-    V Colour(float r, float g, float b, float a = 1) => s.Call("KismetMathLibrary.MakeColor", r, g, b, a);
-    V Space(float left, float top, float right, float bottom)
-    {
-        V m = Fresh("Margin");
-        m.Set("Left", left); m.Set("Top", top); m.Set("Right", right); m.Set("Bottom", bottom);
-        return m;
-    }
-    V Letters(int size)
-    {
-        V f = Fresh("SlateFontInfo");
-        f.Set("FontObject", s.Asset(Font, "Font")); f.Set("Size", size);
-        return f;
-    }
-    V New(string cls) => s.Call("GameplayStatics.SpawnObject", s.Class(cls, "Object"), Window.Get("WidgetTree")).As(cls);
-    V Text(V text, int size, V colour)
-    {
-        V t = New("TextBlock"), paint = Fresh("SlateColor");
-        paint.Set("SpecifiedColor", colour); paint.Set("ColorUseRule", s.Enum("ESlateColorStylingMode", "UseColor_Specified"));
-        t.Call("TextBlock.SetFont", Letters(size));
-        t.Call("TextBlock.SetColorAndOpacity", paint);
-        t.Call("TextBlock.SetText", text);
-        return t;
-    }
-    V Box(V colour, V space, V content)
-    {
-        V b = New("Border");
-        b.Call("Border.SetBrushColor", colour); b.Call("Border.SetPadding", space); b.Call("ContentWidget.SetContent", content);
-        return b;
-    }
-    void Fill(V size) { size.Set("SizeRule", s.Enum("ESlateSizeRule", "Fill")); size.Set("Value", 1f); }
 
     /// <summary>A button above the input line. Pressing it says the text, as if the player had typed it. Call this before Open and Tick.</summary>
     public void Button(string label, string says) => quick.Add((label, says));

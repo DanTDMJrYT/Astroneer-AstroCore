@@ -8,7 +8,7 @@ using UAssetAPI.UnrealTypes;
 int passed = 0, failed = 0;
 void Is(string what, object? got, object? want)
 {
-    if (Equals(got, want)) passed++;
+    if (Equals(got, want) || got is System.Runtime.CompilerServices.ITuple && got.ToString() == want?.ToString()) passed++;
     else { failed++; Console.WriteLine($"FAILED {what}: got {got ?? "nothing"}, wanted {want ?? "nothing"}"); }
 }
 void Fails(string what, string message, Action run)
@@ -187,6 +187,46 @@ Fails("file outside of the mod", "outside", () => { var m = new Mod("Out", "Out"
     sim.Run("ReceiveTick", 0f);
     foreach (var (k, want) in new (string, object)[] { ("Host", true), ("Shift", true), ("Plain", false), ("Planet", "5"), ("Arid", true), ("Near", "Battery"), ("Far", "None"), ("Power", 12f), ("Unlocked", true), ("Spawned", "Made"), ("Attached", 1), ("Free", true) }) Is(k, sim.Self.Fields[k], want);
     Is("bytes given", bytes, 50f); var at = (Dictionary<string, object?>)spawned[0]!; Is("spawn place", $"{at["X"]},{at["Y"]},{at["Z"]}", "300,0,100"); Is("helpers never call nothing", string.Join(",", sim.NullCalls), "");
+}
+
+// ---- Settings menu ----
+{
+    Mod First() { var m = new Mod("First", "First mod", "1.0.0", "Tester"); var set = m.Settings(Setting.Number("Speed", "How fast", 12, 6, 30, 6, "m/s"), Setting.Switch("Loud", "Sounds", true));
+        m.Component("Reader", s => { s.State("Speed", T.Int).Set(s.Setting(set, s.Player, "Speed")); s.State("Loud", T.Bool).Set(s.IsOn(set, s.Player, "Loud")); }); return m; }
+    Mod Second() { var m = new Mod("Second", "Second mod", "1.0.0", "Tester"); m.Settings(Setting.Choice("Way", "Which way", 1, "Left", "Middle", "Right"), Setting.Number("Speed", "How slow", -1, -3, 3)); return m; }
+    string a = Unpack(First()), b = Unpack(Second());
+    var w = new MenuWorld(); var one = w.Add(AssetOf(a, "MenuPart")); var two = w.Add(AssetOf(b, "MenuPart"));
+    var reader = new Simulator(AssetOf(a, "Reader")); reader.On("ActorComponent.GetOwner", _ => w.Player); SimObject? found = null; reader.On("Actor.GetComponentByClass", _ => found);
+    object? Read(string f) { reader.Run("ReceiveTick", 0.1f); return reader.Self.Fields[f]; }
+    Is("default before the menu part is there", (Read("Speed"), Read("Loud")), (12, true)); found = one.Self; Is("default before it is ready", Read("Speed"), 12);
+    w.Step(); Is("one host", (one.Self.Fields["MenuHost"], two.Self.Fields["MenuHost"], w.Tags.Count(t => ((string)t!).StartsWith("ACMenu1Host|"))), (true, false, 1)); Is("tags of others stay", w.Tags[0], "SomethingElse");
+    Is("defaults", (Read("Speed"), Read("Loud")), (12, true)); Is("nothing saved by itself", w.Saves.Count, 0);
+    w.Press("Backslash"); Is("menu opens, with mouse and keyboard", (w.Open, w.Focus, w.Player.Fields["bShowMouseCursor"], w.Opened), (true, true, true, 1));
+    Is("all mods are in it", string.Join(", ", w.Seen), "[First mod], How fast, Sounds, [Second mod], Which way, How slow");
+    Is("values", string.Join(", ", w.Rows.Select(r => w.Shows(r.Label))), "12 m/s, On, Middle, -1");
+    w.Hit("How fast >"); Is("more", (w.Shows("How fast"), Read("Speed")), ("18 m/s", 18)); Is("saved", string.Join(",", w.Saves), "First_MenuSettings");
+    for (int i = 0; i < 5; i++) w.Hit("How fast >"); Is("not above the highest", (w.Shows("How fast"), Read("Speed")), ("30 m/s", 30));
+    for (int i = 0; i < 9; i++) w.Hit("How fast <"); Is("not below the lowest", (w.Shows("How fast"), Read("Speed")), ("6 m/s", 6));
+    w.Hit("Sounds >"); Is("switch", (w.Shows("Sounds"), Read("Loud")), ("Off", false)); w.Hit("Sounds <"); Is("and back", (w.Shows("Sounds"), Read("Loud")), ("On", true)); w.Hit("Sounds <");
+    w.Hit("Which way >"); Is("a setting of the other mod", (w.Shows("Which way"), two.Self.Fields["NowWay"]), ("Right", 2)); w.Hit("Which way >"); Is("starts again", (w.Shows("Which way"), two.Self.Fields["NowWay"]), ("Left", 0));
+    w.Hit("How slow <"); Is("same key in two mods", (two.Self.Fields["NowSpeed"], one.Self.Fields["NowSpeed"]), (-2, 6));
+    w.Click = "How slow <"; w.Run(1); w.Click = ""; w.Run(0.3f); Is("holding counts once", two.Self.Fields["NowSpeed"], -3);
+    foreach (string c in new[] { "How fast >", "Sounds >", "How fast >", "" }) { w.Click = c; w.Step(0.01f); w.Click = ""; w.Step(0.01f); } w.Run(1); Is("quick clicks all count", (Read("Speed"), Read("Loud")), (18, true));
+    Is("no notes are left, one value each", (w.Tags.Count(t => ((string)t!).StartsWith("ACMenu1Wish|")), w.Tags.Count(t => ((string)t!).StartsWith("ACMenu1Value|"))), (0, 4));
+    w.Focus = false; w.Run(0.2f); Is("lost keyboard", w.Focus, false); w.Run(0.2f); Is("is taken back", w.Focus, true);
+    w.CloseBy(); Is("closes by key", (w.Open, w.Player.Fields["bShowMouseCursor"]), (false, false)); w.Run(1); Is("and stays closed", w.Open, false);
+    w.Press("Backslash"); Is("opens again, with the new values", (w.Open, w.Rows.Count, string.Join(", ", w.Rows.Select(r => w.Shows(r.Label)))), (true, 4, "18 m/s, On, Left, -3")); w.Hit("X"); Is("X", w.Open, false);
+    Is("no calls on nothing", string.Join(",", w.Sims.SelectMany(s => s.NullCalls).Distinct()), "");
+
+    // The next start of the game, the mods in the other order
+    var n = new MenuWorld(); foreach (var f in w.Files) n.Files[f.Key] = f.Value; var two2 = n.Add(AssetOf(b, "MenuPart")); var one2 = n.Add(AssetOf(a, "MenuPart")); n.Step();
+    Is("values are kept", (one2.Self.Fields["NowSpeed"], one2.Self.Fields["NowLoud"], two2.Self.Fields["NowWay"], two2.Self.Fields["NowSpeed"]), (18, 1, 0, -3)); Is("now the other one is host", (one2.Self.Fields["MenuHost"], two2.Self.Fields["MenuHost"]), (false, true));
+    n.Press("Backslash"); n.Hit("How fast >"); Is("and works for both", (n.Opened, one2.Self.Fields["NowSpeed"]), (1, 24));
+    ((SimObject)n.Files["First_MenuSettings"]).Fields["Speed"] = 1000999; var c2 = new MenuWorld(); c2.Files["First_MenuSettings"] = n.Files["First_MenuSettings"]; var one3 = c2.Add(AssetOf(a, "MenuPart")); c2.Step(); Is("a value out of range", one3.Self.Fields["NowSpeed"], 30);
+    var other = new MenuWorld { Me = false }; other.Add(AssetOf(a, "MenuPart")); other.Press("Backslash"); Is("not for other players", (other.Open, other.Tags.Count), (false, 1));
+    one2.Run("ReceiveTick", 0.02f); int before = one2.Steps; one2.Run("ReceiveTick", 0.02f); int guest = one2.Steps - before; Console.WriteLine($"settings menu: {guest} steps per frame while nothing happens"); Is("cheap", guest < 40, true);
+    Fails("two settings with one name", "two settings", () => new Mod("X", "X", "1.0.0", "T").Settings(Setting.Switch("A", "a", true), Setting.Switch("A", "b", true)));
+    Fails("| in a text", "must not have", () => Setting.Switch("A", "a|b", true)); Fails("start out of range", "do not fit", () => Setting.Number("A", "a", 5, 0, 4)); Fails("unknown setting", "no setting", () => { var m = new Mod("X", "X", "1.0.0", "T"); var set = m.Settings(Setting.Switch("A", "a", true)); m.Component("R", s => s.IsOn(set, s.Player, "B")); });
 }
 
 Directory.Delete(work, true);

@@ -53,6 +53,10 @@ public sealed partial class Script
         return new V(this, type, new EX_LocalVariable { Variable = file.Pointer(name, fnIndex) }, true);
     }
     public V Var(string name, V start) { V v = Var(name, start.Type); Assign(v, start); return v; }
+    int own;
+    /// <summary>The same for the parts of AstroCore: the name may be used again, and never gets in the way of yours.</summary>
+    internal V Own(string name, T type) => Var($"{name}__{++own}", type);
+    internal V Own(string name, V start) => Var($"{name}__{++own}", start);
     V Temp(T type) => Var($"_{++temps}", type);
 
     /// <summary>A variable that keeps its value until the player leaves the world. It is never saved.</summary>
@@ -314,6 +318,8 @@ public sealed partial class Script
         return item;
     }
     public void Add(V list, V value) => ArrayResult(T.Int, "Array_Add", list.Expression!, Element(list, value));
+    /// <summary>Gives a place in the list a new value.</summary>
+    public void SetAt(V list, V index, V value) => code.Add(ArrayCall("Array_Set", null, list.Expression!, Convert(index, T.Int, "the position"), Element(list, value), Convert(false, T.Bool, "the size")));
     public V Contains(V list, V value) => ArrayResult(T.Bool, "Array_Contains", list.Expression!, Element(list, value));
     public V Remove(V list, V value) => ArrayResult(T.Bool, "Array_RemoveItem", list.Expression!, Element(list, value));
     public void RemoveAt(V list, V index) => code.Add(ArrayCall("Array_Remove", null, list.Expression!, Convert(index, T.Int, "the position")));
