@@ -181,6 +181,7 @@ sealed class SettingsWindow(Script s, ModAsset file, V player, V tags) : WindowP
     V Ready => s.State(id + "FocusReady", T.Bool);
     V Lost => s.State(id + "Lost", T.Float);
     V Held => s.State(id + "Held", T.Int); // which button is down: the row times 2, plus 1 for the right one, or -1
+    V HeldFor => s.State(id + "HeldFor", T.Float);
     public V IsOpen => s.State(id + "Open", T.Bool);
     V List(string name, T of) => s.State(id + "Row" + name, T.Array(of));
     V Texts(string name) => List(name, T.String);
@@ -342,8 +343,19 @@ sealed class SettingsWindow(Script s, ModAsset file, V player, V tags) : WindowP
         s.If(down != Held, () =>
         {
             Held.Set(down);
+            HeldFor.Set(0f);
             s.If(down >= 0, () => Change(s.Own("DownRow", down / 2), s.Call("KismetMathLibrary.Percent_IntInt", down, 2) == 1));
-        });
+        }, () => s.If(down >= 0, () =>
+        {
+            // Held down: a number goes on counting
+            HeldFor.Set(HeldFor + s.Parameter("DeltaSeconds"));
+            s.If(HeldFor > 0.5f, () =>
+            {
+                HeldFor.Set(0.42f);
+                V row = s.Own("HeldRow", down / 2);
+                s.If(s.At(Numbers("Kind"), row) == (int)Setting.Kinds.Number, () => Change(row, s.Call("KismetMathLibrary.Percent_IntInt", down, 2) == 1));
+            });
+        }));
         close.Set(Cross.Call("Button.IsPressed") | CloseKey);
         // A click next to the buttons takes the keyboard away from the window
         s.If(Cross.Call("Widget.HasKeyboardFocus") | Window.Call("Widget.HasFocusedDescendants"), () => Lost.Set(0f), () =>

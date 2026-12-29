@@ -82,7 +82,7 @@ s.If(s.IsOn(menu, s.Player, "Loud"), () => ...);                 // a switch
 V speed = s.Setting(menu, s.Player, "Speed");                    // a whole number, for a choice its position from 0 on
 ```
 
-Values are saved for the player, not for one world. Give a setting a new key if its meaning changes. If you write the metadata of your mod yourself, add the part `<ModId>Menu`.
+Hold a button down to keep a number counting. Values are saved for the player, not for one world. Give a setting a new key if its meaning changes. If you write the metadata of your mod yourself, add the part `<ModId>Menu`.
 
 ## Simulator
 

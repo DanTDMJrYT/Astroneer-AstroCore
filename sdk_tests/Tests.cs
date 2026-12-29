@@ -207,6 +207,10 @@ Fails("file outside of the mod", "outside", () => { var m = new Mod("Out", "Out"
     w.Hit("How fast >"); Is("more", (w.Shows("How fast"), Read("Speed")), ("18 m/s", 18)); Is("saved", string.Join(",", w.Saves), "First_FirstMenuSettings");
     for (int i = 0; i < 5; i++) w.Hit("How fast >"); Is("not above the highest", (w.Shows("How fast"), Read("Speed")), ("30 m/s", 30));
     for (int i = 0; i < 9; i++) w.Hit("How fast <"); Is("not below the lowest", (w.Shows("How fast"), Read("Speed")), ("6 m/s", 6));
+    w.Click = "How fast >"; w.Run(0.45f); w.Click = ""; w.Run(0.3f); Is("a short press counts once", w.Shows("How fast"), "12 m/s");
+    w.Click = "How fast >"; w.Run(2); w.Click = ""; w.Run(0.3f); Is("held down it goes on to the end", (w.Shows("How fast"), Read("Speed")), ("30 m/s", 30));
+    w.Click = "How fast <"; w.Run(2); w.Click = ""; w.Run(0.3f); Is("and back down", (w.Shows("How fast"), Read("Speed")), ("6 m/s", 6));
+    w.Click = "Sounds >"; w.Run(2); w.Click = ""; w.Run(0.3f); Is("a switch only changes once", w.Shows("Sounds"), "Off"); w.Hit("Sounds >");
     w.Hit("Sounds >"); Is("switch", (w.Shows("Sounds"), Read("Loud")), ("Off", false)); w.Hit("Sounds <"); Is("and back", (w.Shows("Sounds"), Read("Loud")), ("On", true)); w.Hit("Sounds <");
     w.Hit("Which way >"); Is("a setting of the other mod", (w.Shows("Which way"), two.Self.Fields["NowWay"]), ("Right", 2)); w.Hit("Which way >"); Is("starts again", (w.Shows("Which way"), two.Self.Fields["NowWay"]), ("Left", 0));
     w.Hit("How slow <"); Is("same key in two mods", (two.Self.Fields["NowSpeed"], one.Self.Fields["NowSpeed"]), (-2, 6));
