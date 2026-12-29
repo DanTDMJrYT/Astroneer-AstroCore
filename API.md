@@ -65,13 +65,14 @@ Calls on an object that does not exist are skipped by the game and give back an 
 | `s.PowerOf(actor)` | `PowerComponent` with `NetPowerOutput`, `CurrentCharge`, `StorageCapacity` |
 | `s.Bytes(player)`, `s.GiveBytes(n)`, `s.IsUnlocked(player, itemType)` | Research |
 | `s.Defaults("/Game/...", "ItemType")` | The standard values of a Blueprint of the game. In tests: `sim.Objects["Default__Name_C"]` |
+| `s.SameList(a, b)`, `s.Append(list, more)`, `s.SetAt(list, i, value)` | Compares two lists, adds a whole list, changes one entry |
 | `s.Save("Key", value)`, `s.Load("Key")`, `s.LoadInt("Key")` | Values in this world's save. Host only |
 | `s.Open(store)` → `.Get("Field")`, `.Set("Field", v)`, `.Save()` | Values across worlds |
 | `s.Reread(store)` → `.Exists`, `.Get("Field")` | Reads the file again, also when another program has written it |
-| `mod.ChatWindow("Name")`, `s.Window(file, player)` → `.Button(label, says)`, `.Open(title, hint)`, `.Line(text, colour)`, `.Working(text)`, `.Tick(said => ..., closed, "E")`, `.Close()`, `.IsOpen` | A window with text and an input line. New, not yet tested in the real game |
+| `mod.ChatWindow("Name")`, `s.Window(file, player)` → `.Button(label, says)`, `.Open(title, hint)`, `.Line(text, colour)`, `.Working(text)`, `.Tick(said => ..., closed, "E")`, `.Close()`, `.IsOpen` | A window with text and an input line. |
 
 ## Settings menu
-One window for the settings of all mods, opened in the game with the `\\` key. Every mod carries its own copy, and the first one loaded shows the settings of all.
+One window for the settings of all mods, opened in the game with the `\` key. Every mod carries its own copy, and the first one loaded shows the settings of all.
 
 ```csharp
 Settings menu = mod.Settings(                                    // before the components that read them

@@ -29,7 +29,7 @@ Console.WriteLine(mod.Build("release"));   // release/000-HelloPlanet-1.0.0_P.pa
 - A mod made with AstroCore 3 is one `.pak`. Add it to your mod loader and apply.
 - **Use a mod loader** (AstroModLoader Classic or astro_modloader). Copying the file into the game's folder by hand is not
   enough for mods with their own code: the loader is what adds that code to the player.
-- If a mod asks for the XXL slot of AstroCore, add `000-AstroCore-3.0.0_P.pak` as well. It does not need UE4SS either.
+- If a mod asks for the XXL slot of AstroCore, add `000-AstroCore-3.1.0_P.pak` as well. It does not need UE4SS either.
 
 ## For modders
 
@@ -48,6 +48,8 @@ dotnet run --project examples/AstroCoreCheck -- release
 - **Mistakes show up while building.** Every call is checked against the 11,506 functions of the game. A wrong name, type or
   number of values stops the build and says what is wrong.
 - **Test without the game.** `Simulator` runs the finished code of your mod. See `sdk_tests/Tests.cs`.
+- **Settings menu for free.** `mod.Settings(...)` puts the settings of your mod into one window, opened in the game with `\`. It is
+  shared by all mods made with AstroCore 3.1, and every mod carries its own copy, so your players install nothing extra.
 - **All functions are in [API.md](API.md).**
 
 After a game update, run `tools/ApiDump/dump_api.py` with the game open to refresh the list of functions (Linux only; the
