@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERSION="${1:?Usage: build_pak.sh <AstroCore version> <AstroSlotExt version>}"
 EXT_VERSION="${2:?Usage: build_pak.sh <AstroCore version> <AstroSlotExt version>}"
-REPAK="${REPAK:-$(command -v repak || echo /home/slimeking29/astroneer_rtg_mod/raw/tools/repak_cli-x86_64-unknown-linux-gnu/repak)}"
+REPAK="${REPAK:-$(command -v repak || echo "$HOME"/astroneer_rtg_mod/raw/tools/repak_cli-x86_64-unknown-linux-gnu/repak)}"
 GAME_PAK="${GAME_PAK:-$HOME/.steam/debian-installation/steamapps/common/ASTRONEER/Astro/Content/Paks/pakchunk0-WindowsNoEditor.pak}"
 [ -x "$REPAK" ] || { echo "repak not found. Install it or set REPAK=/path/to/repak." >&2; exit 1; }
 

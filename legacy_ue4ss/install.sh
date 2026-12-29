@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODS_DIR="${1:-/home/slimeking29/.steam/debian-installation/steamapps/common/ASTRONEER/Astro/Binaries/Win64/ue4ss/Mods}"
+MODS_DIR="${1:-$HOME/.steam/debian-installation/steamapps/common/ASTRONEER/Astro/Binaries/Win64/ue4ss/Mods}"
 
 if [[ ! -d "$MODS_DIR" ]]; then
     echo "ERROR: UE4SS Mods directory not found at: $MODS_DIR" >&2
