@@ -152,6 +152,7 @@ public sealed class ModAsset
         return Used(by, Import("/Script/Engine", "BlueprintGeneratedClass", Package(name), name[(name.LastIndexOf('/') + 1)..] + "_C"));
     }
     internal FPackageIndex AssetIndex(string path, string cls, Export by) => Used(by, Import("/Script/" + PackageOf(cls), cls, Package(path), path[(path.LastIndexOf('/') + 1)..]));
+    internal FPackageIndex DefaultsIndex(string path, Export by) { string n = path[(path.LastIndexOf('/') + 1)..]; return Used(by, Import(path, n + "_C", Package(path), $"Default__{n}_C")); }
     internal FPackageIndex StructIndex(string name, Export by) => Used(by, Native("CoreUObject", "ScriptStruct", name));
     internal FPackageIndex FunctionIndex(GameFunction f, Export by) => Used(by, Import("/Script/CoreUObject", "Function", ClassIndex(f.Class, by), f.Name));
     internal FPackageIndex DefaultObject(string name, Export by) => Used(by, Import("/Script/" + PackageOf(name), name, Package("/Script/" + PackageOf(name)), "Default__" + name));

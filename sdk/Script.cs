@@ -116,6 +116,8 @@ public sealed partial class Script
     public V Class(string name, string parent = "Actor") => new(this, T.Class(name.StartsWith('/') ? parent : name), new EX_ObjectConst { Value = file.ClassIndex(name, fn) });
     /// <summary>A file of the game that is no Blueprint, for example Asset("/Game/DroneTestModel", "StaticMesh").</summary>
     public V Asset(string path, string cls) => new(this, T.Object(cls), new EX_ObjectConst { Value = file.AssetIndex(path, cls, fn) });
+    /// <summary>The object with the standard values of a Blueprint of the game, such as an item type. Changes count until the game is closed.</summary>
+    public V Defaults(string path, string cls) => new(this, T.Object(cls), new EX_ObjectConst { Value = file.DefaultsIndex(path, fn) });
     public V Vector(float x, float y, float z) => new(this, T.Vector, new EX_VectorConst { Value = new FVector(x, y, z) });
     public V Vector(V x, V y, V z) => Call("KismetMathLibrary.MakeVector", x, y, z);
     public V Enum(string name, string value) => new(this, new T("enum:" + name), new EX_ByteConst { Value = checked((byte)GameApi.Enum(name, value)) });

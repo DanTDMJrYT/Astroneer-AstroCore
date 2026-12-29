@@ -35,6 +35,8 @@ public sealed class Simulator
     /// <summary>All calls into the game, in order.</summary>
     public readonly List<string> Calls = new();
     /// <summary>Calls on objects that do not exist. The game skips them, but they are usually a mistake.</summary>
+    /// <summary>Files of the game that the script refers to, by name</summary>
+    public readonly Dictionary<string, SimObject> Objects = new();
     public readonly List<string> NullCalls = new();
     public int Steps { get; private set; }
 
@@ -135,7 +137,7 @@ public sealed class Simulator
                 case EX_NameConst c: return c.Value.ToString();
                 case EX_VectorConst c: return Vector((float)c.Value.X, (float)c.Value.Y, (float)c.Value.Z);
                 case EX_StructConst c when NameOf(c.Struct) == "Key": return new Dictionary<string, object?> { ["KeyName"] = Eval(c.Value[0]) };
-                case EX_ObjectConst c: return new SimObject("Class", NameOf(c.Value));
+                case EX_ObjectConst c: return Objects.TryGetValue(NameOf(c.Value), out var known) ? known : new SimObject("Class", NameOf(c.Value));
                 case EX_DynamicCast c:
                     return Eval(c.Target) is SimObject { Destroyed: false } o && (o.Class + "_C" == NameOf(c.ClassPtr) || o.Class == NameOf(c.ClassPtr) || GameApi.IsA(o.Class, NameOf(c.ClassPtr))) ? o : null;
                 case EX_Context c:

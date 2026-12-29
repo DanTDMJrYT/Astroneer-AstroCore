@@ -64,6 +64,7 @@ Calls on an object that does not exist are skipped by the game and give back an 
 | `s.Backpack(player)`, `s.ItemsOn(actor)`, `s.ItemType(item)` | Items, including those in containers |
 | `s.PowerOf(actor)` | `PowerComponent` with `NetPowerOutput`, `CurrentCharge`, `StorageCapacity` |
 | `s.Bytes(player)`, `s.GiveBytes(n)`, `s.IsUnlocked(player, itemType)` | Research |
+| `s.Defaults("/Game/...", "ItemType")` | The standard values of a Blueprint of the game. In tests: `sim.Objects["Default__Name_C"]` |
 | `s.Save("Key", value)`, `s.Load("Key")`, `s.LoadInt("Key")` | Values in this world's save. Host only |
 | `s.Open(store)` → `.Get("Field")`, `.Set("Field", v)`, `.Save()` | Values across worlds |
 | `s.Reread(store)` → `.Exists`, `.Get("Field")` | Reads the file again, also when another program has written it |
