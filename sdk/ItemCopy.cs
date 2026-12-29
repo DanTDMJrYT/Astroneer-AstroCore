@@ -22,6 +22,10 @@ public sealed class ItemCopy
         var names = Asset.GetNameMapIndexList();
         for (int i = 0; i < names.Count; i++)
             if (names[i].Value is string s && renamed.TryGetValue(s, out string? to)) Asset.SetNameReference(i, FString.FromString(to));
+        // UAssetAPI still finds the new names under the old ones. Without this, a copy could not use the original: it would get itself.
+        FString[] all = [.. Asset.GetNameMapIndexList()];
+        Asset.ClearNameIndexList();
+        foreach (FString n in all) Asset.AddNameReference(n, true);
         if (Asset.Exports.OfType<ClassExport>().Single().ObjectName.ToString() != name + "_C") throw new ModException($"{original} could not be renamed.");
         Asset.PackageGuid = Guid.NewGuid();
     }
